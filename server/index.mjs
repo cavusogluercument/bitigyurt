@@ -8,6 +8,7 @@ const port=Number(process.env.PORT||8000);
 const key=process.env.OPENAI_API_KEY?.trim();
 const model=process.env.OPENAI_MODEL?.trim()||DEFAULT_MODEL;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.wasm':'application/wasm','.json':'application/json; charset=utf-8'};
+const csp="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'";
 const hits=[];let inflight=0;
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))}
 async function readJSON(req){let n=0;const chunks=[];for await(const c of req){n+=c.length;if(n>90000)throw Object.assign(Error('İstek çok büyük.'),{status:413});chunks.push(c)}try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{throw Object.assign(Error('Geçersiz JSON.'),{status:400})}}
@@ -29,7 +30,7 @@ const server=createServer(async(req,res)=>{
   const path=resolve(root,'.'+pathname);if(!path.startsWith(root))return json(res,403,{error:'Forbidden'});
   if(!(await stat(path)).isFile())return json(res,404,{error:'Not found'});
   const data=await readFile(path);
-  res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});res.end(req.method==='HEAD'?undefined:data);
+  res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin','Content-Security-Policy':csp+"; frame-ancestors 'none'"});res.end(req.method==='HEAD'?undefined:data);
  }catch(e){if(!res.headersSent)json(res,e.status||404,{error:e.status?e.message:'İstek tamamlanamadı.'});else res.end()}
 });
 server.listen(port,'127.0.0.1',()=>console.log('BitigYurt: http://127.0.0.1:'+port+' | AI: '+(key?'configured':'not configured')));

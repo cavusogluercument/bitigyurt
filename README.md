@@ -6,7 +6,7 @@
 
 Türk kültüründen ilham alan, kaynak odaklı, yerel öncelikli araştırma ve öğrenme çalışma alanı.
 
-`v0.2.0` · JavaScript · Node.js · PDF.js · Local-first
+`v0.2.1` · JavaScript · Node.js · PDF.js · Local-first
 
 [Kurulum](#kurulum) · [Modüller](#modüller) · [Screenshots](#ekran-görüntüleri) · [Yol haritası](#yol-haritası)
 
@@ -41,7 +41,7 @@ Node.js **22.13+** gereklidir. Yerel araştırma için OpenAI anahtarı gerekmez
 ```bash
 git clone https://github.com/cavusogluercument/bitigyurt.git
 cd bitigyurt
-npm install
+npm ci
 npm start
 ```
 
@@ -72,7 +72,13 @@ Anahtarı GitHub'a, tarayıcıya veya sohbete yapıştırmayın. `.env.local` Gi
 npm test
 ```
 
-25 otomatik test; gerçek PDF/DOCX/PPTX tarayıcı içe aktarma ve kalıcı tekrar/test sonuçları ayrıca doğrulandı. OpenAI çağrısı sahte yanıtla test edildi; gerçek anahtarla API erişimi doğrulanmadı. [QA ayrıntıları](docs/QA.md).
+28 otomatik test; gerçek PDF/DOCX/PPTX tarayıcı içe aktarma ve kalıcı tekrar/test sonuçları ayrıca doğrulandı. OpenAI çağrısı sahte yanıtla test edildi; gerçek anahtarla API erişimi doğrulanmadı. [QA ayrıntıları](docs/QA.md).
+
+## Güvenlik güncellemesi (v0.2.1)
+
+PDF.js 6.5.438 sürümüne yükseltildi ([GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j)). Eski 0.2.0 sürümünü kullanmayın; force ile toplu bağımlılık güncellemesi yerine `git pull --ff-only` ve `npm ci` kullanın. Önceden üretilmiş, Git tarafından izlenmeyen bir package-lock.json dosyanız varsa güncellemeden önce yedekleyip çalışma dizininden taşıyın. Kaynak dosyalarını ve `.env.local` dosyanızı koruyun.
+
+Ek olarak içerik güvenlik politikası, PDF.js değerlendirme kısıtı ve eski üretilmiş PDF.js dosyalarının kurulumda temizlenmesi eklendi.
 
 ## Mimari
 

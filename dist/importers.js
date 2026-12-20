@@ -57,7 +57,7 @@ async function pdf(file,onProgress){
  let pdfjs;try{pdfjs=await import('./vendor/pdfjs/pdf.min.mjs')}catch{throw bad('PDF okuyucu kurulmamış. npm run prepare:pdf komutunu çalıştırın.')}
  pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdfjs/pdf.worker.min.mjs',import.meta.url).href;
  const root=new URL('./vendor/pdfjs/',import.meta.url).href;
- const task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),cMapUrl:root+'cmaps/',cMapPacked:true,standardFontDataUrl:root+'standard_fonts/',wasmUrl:root+'wasm/',iccUrl:root+'iccs/',isEvalSupported:false,useSystemFonts:true});
+ const task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),cMapUrl:root+'cmaps/',cMapPacked:true,standardFontDataUrl:root+'standard_fonts/',wasmUrl:root+'wasm/',iccUrl:root+'iccs/',isEvalSupported:false,useSystemFonts:true,enableScripting:false});
  let doc;let result='',chars=0;
  try{doc=await task.promise;if(doc.numPages>150)throw bad('Bir PDF en fazla 150 sayfa olabilir.');
  for(let n=1;n<=doc.numPages;n++){onProgress?.(n,doc.numPages);const page=await doc.getPage(n),content=await page.getTextContent();const text=content.items.filter(x=>typeof x.str==='string').map(x=>x.str+(x.hasEOL?'\n':' ')).join('').trim();chars+=text.length;if(chars>MAX_TEXT)throw bad('PDF 500.000 karakter sınırını aşıyor.');if(text)result+='Sayfa '+n+'\n'+text+'\n\n';page.cleanup()}

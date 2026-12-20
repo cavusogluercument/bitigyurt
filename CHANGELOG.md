@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — Security hotfix
+- Upgraded PDF.js to 6.5.438 to address GHSA-hq66-cqwq-w95j / CVE-2026-16633.
+- Added a lockfile, restricted script policy on the static application and local server, and cleaned stale generated PDF.js assets.
+- Preserved existing notebooks and local API configuration.
+
 ## 0.2.0 — Document Studio and Study Tracking
 - Added local PDF, DOCX and PPTX text import with limits and PDF.js.
 - Added optional, consent-based OpenAI Responses integration through a loopback Node.js server; API key stays server-side.

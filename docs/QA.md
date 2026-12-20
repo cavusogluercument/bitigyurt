@@ -9,3 +9,11 @@
 - v0.1.1 compatibility: same localStorage key. Earlier browser QA covered demo query, source creation, note persistence and cards; original 8 engine tests remain.
 - Not verified: actual OpenAI call with a live key, actual audio output, every PDF/Office layout, every mobile viewport and backup edge case.
 - No OCR, legacy Office formats, audio transcription, generated podcast or cloud synchronization.
+
+## v0.2.1 security hotfix
+
+- PDF.js 6.5.438 installed; `npm audit --audit-level=high` reported **0 vulnerabilities** at verification time.
+- 28/28 tests pass, including three regression checks for the pinned dependency, script policy and importer options.
+- Actual browser test (synthetic one-page PDF): extracted 50 characters and saved the PDF as a new source; existing QA notebook sources were retained. This is a normal-file regression test, not a malicious-PDF exploitation test.
+- Previous screenshots remain v0.2.0 captures; UI layout is unchanged.
+- Live OpenAI authentication is still not verified.
