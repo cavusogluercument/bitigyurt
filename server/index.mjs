@@ -1,0 +1,35 @@
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {generate,DEFAULT_MODEL} from './ai.mjs';
+const root=fileURLToPath(new URL('../dist/',import.meta.url));
+const port=Number(process.env.PORT||8000);
+const key=process.env.OPENAI_API_KEY?.trim();
+const model=process.env.OPENAI_MODEL?.trim()||DEFAULT_MODEL;
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.wasm':'application/wasm','.json':'application/json; charset=utf-8'};
+const hits=[];let inflight=0;
+function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))}
+async function readJSON(req){let n=0;const chunks=[];for await(const c of req){n+=c.length;if(n>90000)throw Object.assign(Error('İstek çok büyük.'),{status:413});chunks.push(c)}try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{throw Object.assign(Error('Geçersiz JSON.'),{status:400})}}
+const server=createServer(async(req,res)=>{
+ try{
+  const host=req.headers.host||'';if(!['127.0.0.1:'+port,'localhost:'+port,'[::1]:'+port].includes(host))return json(res,403,{error:'Bu yerel sunucu yalnızca loopback adresinden kullanılabilir.'});
+  const u=new URL(req.url,'http://'+host);
+  if(u.pathname==='/api/status'&&req.method==='GET')return json(res,200,{available:!!key,model:key?model:null});
+  if(u.pathname==='/api/research'){
+   if(req.method!=='POST')return json(res,405,{error:'POST gerekli.'});
+   if(req.headers.origin!=='http://'+host||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return json(res,403,{error:'Yalnızca bu uygulamadan gelen JSON istekleri kabul edilir.'});
+   if(!key)return json(res,503,{error:'API anahtarı yapılandırılmamış.'});
+   const t=Date.now();while(hits.length&&hits[0]<t-60000)hits.shift();if(hits.length>=8||inflight>=2)return json(res,429,{error:'İstek sınırına ulaşıldı. Bir dakika sonra deneyin.'});
+   hits.push(t);inflight++;
+   try{const body=await readJSON(req);const result=await generate(body,{key,model});return json(res,200,result)}finally{inflight--}
+  }
+  if(!['GET','HEAD'].includes(req.method))return json(res,405,{error:'Method not allowed'});
+  let pathname=decodeURIComponent(u.pathname);if(pathname==='/')pathname='/index.html';
+  const path=resolve(root,'.'+pathname);if(!path.startsWith(root))return json(res,403,{error:'Forbidden'});
+  if(!(await stat(path)).isFile())return json(res,404,{error:'Not found'});
+  const data=await readFile(path);
+  res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});res.end(req.method==='HEAD'?undefined:data);
+ }catch(e){if(!res.headersSent)json(res,e.status||404,{error:e.status?e.message:'İstek tamamlanamadı.'});else res.end()}
+});
+server.listen(port,'127.0.0.1',()=>console.log('BitigYurt: http://127.0.0.1:'+port+' | AI: '+(key?'configured':'not configured')));

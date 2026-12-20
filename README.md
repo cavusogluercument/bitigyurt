@@ -6,7 +6,7 @@
 
 Türk kültüründen ilham alan, kaynak odaklı, yerel öncelikli araştırma ve öğrenme çalışma alanı.
 
-`v0.1.1` · JavaScript · HTML · CSS · Local-first
+`v0.2.0` · JavaScript · Node.js · PDF.js · Local-first
 
 [Kurulum](#kurulum) · [Modüller](#modüller) · [Screenshots](#ekran-görüntüleri) · [Yol haritası](#yol-haritası)
 
@@ -23,35 +23,56 @@ Eski Türkçede **bitig**, yazılı belge, yazı veya kitap anlamlarında kullan
 | Modül | İşlev |
 | --- | --- |
 | Defterler | Ayrı çalışma alanları oluşturma ve arama |
-| Kaynak yönetimi | Metin, TXT, Markdown, CSV içe aktarma, kaynak düzenleme, seçme ve silme |
-| Araştırma | Seçili kaynaklarda ilgili pasajları bulma ve referans gösterme |
-| Özet | Kaynak pasajlarını derleme ve Markdown dışa aktarma |
+| Kaynak yönetimi | PDF, DOCX, PPTX, TXT, Markdown, CSV, JSON içe aktarma; kaynak düzenleme, seçme ve silme |
+| Araştırma | Yerel pasaj arama; isteğe bağlı OpenAI Responses API ile kaynaklı sohbet ve sözlü prova |
+| Özet | Yerel pasaj özeti veya isteğe bağlı üretken özet; Markdown dışa aktarma |
 | Bilgi kartları | Kaynaklardan hatırlama kartları ve JSON dışa aktarma |
-| Test | Otomatik boşluk doldurma ve doğru/yanlış değerlendirme |
+| Test | Otomatik boşluk doldurma, doğru/yanlış değerlendirme ve kalıcı başarı kaydı
+| Tekrar | Dört düzeyli kart değerlendirmesi, aralıklı tekrar kuyruğu ve performans | |
 | Zihin haritası | Kaynak ve kavramların hiyerarşik görünümü |
 | Sesli özet | Tarayıcı yerleşik metin okuma |
 | Notlar | Otomatik kaydedilen kişisel notlar |
-| Ayarlar | Açık/koyu tema ve JSON yedekleme |
+| Ayarlar | Açık/koyu tema, JSON yedekleme ve API bağlantı durumu |
 
 ## Kurulum
 
-Bağımlılık kurulumu veya API anahtarı gerekmez. Python 3 veya eşdeğer statik HTTP sunucusu kullanın.
+Node.js **22.13+** gereklidir. Yerel araştırma için OpenAI anahtarı gerekmez.
 
 ```bash
 git clone https://github.com/cavusogluercument/bitigyurt.git
 cd bitigyurt
-python3 -m http.server 8000 --directory dist
+npm install
+npm start
 ```
 
-Tarayıcıda http://localhost:8000 adresini açın.
+Tarayıcıda http://127.0.0.1:8000 adresini açın. PDF.js dosyaları kurulumda yerel olarak hazırlanır.
+
+### İsteğe bağlı OpenAI bağlantısı
+
+1. [OpenAI API anahtarları](https://platform.openai.com/api-keys) sayfasından yetkisi kısıtlı proje anahtarı oluşturun. Responses yazma yetkisi yeterlidir; model listeleme okuma izni isteğe bağlıdır. Bu sürüm Audio veya Embeddings çağrısı yapmaz.
+2. `.env.example` dosyasını `.env.local` adıyla kopyalayın.
+
+   Windows PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   notepad .env.local
+   ```
+
+   macOS/Linux: `cp .env.example .env.local`, ardından yerel metin düzenleyiciyle açın.
+3. `OPENAI_API_KEY=` satırına kendi anahtarınızı **yalnızca kendi cihazınızda** ekleyin. Varsayılan model `gpt-5.4-mini`; model erişimine göre `OPENAI_MODEL` değiştirilebilir.
+4. `npm start` işlemini yeniden başlatın. Ayarlar → Yapay zekâ bağlantısı → Durumu kontrol et. Bu durum anahtarın yapılandırıldığını gösterir; geçerliliği ilk gerçek API isteğiyle anlaşılır.
+5. Araştırma → Yapay zekâ modu; seçili kaynaklardan ilgili pasajların ve sorunun OpenAI'ye gönderilmesini onaylayın. Özet ekranında AI ile özetle ve araştırma ekranında sözlü sınav provası seçenekleri bulunur.
+
+Anahtarı GitHub'a, tarayıcıya veya sohbete yapıştırmayın. `.env.local` Git tarafından yok sayılır. API ücretleri ChatGPT aboneliğinden ayrıdır; proje harcama sınırı ve API kullanımını kontrol edin. Statik site dağıtımında yerel mod çalışır; AI için yerel Node sunucusu gereklidir.
 
 ### Testler
-
-Node.js 20+ önerilir.
 
 ```bash
 npm test
 ```
+
+25 otomatik test; gerçek PDF/DOCX/PPTX tarayıcı içe aktarma ve kalıcı tekrar/test sonuçları ayrıca doğrulandı. OpenAI çağrısı sahte yanıtla test edildi; gerçek anahtarla API erişimi doğrulanmadı. [QA ayrıntıları](docs/QA.md).
 
 ## Mimari
 
@@ -60,10 +81,15 @@ dist/
   index.html          Uygulama giriş noktası
   app.js              UI, durum ve tarayıcı depolaması
   engine.js           Kaynak arama, özet, kart ve test motoru
+  importers.js        PDF ve Office metin çıkarma
+  study.js            Aralıklı tekrar ve performans
+  ai-client.js        Kaynak pasajı hazırlama ve AI istemcisi
   style.css           Duyarlı tema ve tasarım
   gallery.html        Uygulama ekran görüntüleri galerisi
   screenshots/        Gerçek tarayıcı ekran görüntüleri
-tests/                Motor birim testleri
+server/               Yerel HTTP sunucusu ve OpenAI adaptörü
+scripts/vendor.mjs    Yerel PDF.js dağıtımı
+tests/                Motor, içe aktarma, tekrar ve AI testleri
 docs/QA.md            Doğrulama ve sınırlamalar
 README.md             Türkçe proje dokümantasyonu
 README.en.md          English project documentation
@@ -72,7 +98,7 @@ CHANGELOG.md          Sürüm değişiklikleri
 
 ## Ekran görüntüleri
 
-Aşağıdaki ekran görüntüleri çalışan BitigYurt uygulamasından alınmıştır.
+v0.2.0 çalışan uygulamasından alınmış 18 ekran görüntüsü (ana ekran yukarıdadır). Belge ekranlarında sentetik örnek kullanılmıştır.
 
 ### Kaynaklı araştırma
 
@@ -122,21 +148,43 @@ Aşağıdaki ekran görüntüleri çalışan BitigYurt uygulamasından alınmı�
 
 ![Kaynak ekleme](dist/screenshots/bitigyurt-13-add-source.jpg)
 
+### PDF içe aktarma
+
+![PDF içe aktarma](dist/screenshots/bitigyurt-14-pdf-import.jpg)
+
+### Word içe aktarma
+
+![Word içe aktarma](dist/screenshots/bitigyurt-15-docx-import.jpg)
+
+### PowerPoint içe aktarma
+
+![PowerPoint içe aktarma](dist/screenshots/bitigyurt-16-pptx-import.jpg)
+
+### Aralıklı tekrar ve test performansı
+
+![Aralıklı tekrar ve test performansı](dist/screenshots/bitigyurt-17-review.jpg)
+
+### Kart derecelendirme
+
+![Kart derecelendirme](dist/screenshots/bitigyurt-18-review-grade.jpg)
+
 ## Gizlilik ve sınırlar
 
-- Güncel sürüm üretken yapay zekâ yerine deterministik kaynak eşleştirmesi kullanır. Yanıtlar metin pasajlarıdır; özetler sentezlenmiş LLM yanıtı değildir.
-- PDF/PPTX ayrıştırma, URL içerik çekme, ses transkripsiyonu, yapay zekâ podcast üretimi ve bulut eşitleme henüz yoktur.
-- Tarayıcı localStorage kullanılır; şifrelenmiş veri kasası değildir. Tarayıcı verilerini silmeden önce JSON yedeği alın.
-- Seslendirme tarayıcının ve cihazın sunduğu seslere bağlıdır.
-- Önceki Nuvorynth sürümünün localStorage anahtarı uyumluluk için korunmuştur.
+- Varsayılan yerel mod deterministik metin eşleştirmesi yapar. AI modu isteğe bağlıdır; yalnızca açık onay sonrasında seçili pasajlar ve soru OpenAI'ye gönderilir. Kaynak yanıtları doğrulanmalı; AI çıktısı hatalı olabilir.
+- API anahtarı yalnızca yerel Node sunucusunda tutulur, Git'e eklenmez. Sunucu geri döngü adresine bağlanır, aynı origin isteklerini kabul eder ve istek/çıktı sınırları uygular.
+- OpenAI isteğinde `store:false` kullanılır; bu seçenek tek başına sıfır veri saklama garantisi değildir.
+- PDF metin katmanı, DOCX paragrafları ve PPTX slayt metni desteklenir. OCR, taranmış PDF, eski DOC/PPT ve parola korumalı belgeler desteklenmez. 12 MiB dosya, 150 PDF sayfası ve 500.000 karakter kaynak sınırı vardır; karmaşık biçimler, tablolar ve görseller tam korunmaz.
+- URL otomatik içerik çekme, ses transkripsiyonu, üretken podcast ve bulut eşitleme henüz yoktur. Sesli özet tarayıcı/cihaz TTS desteğine bağlıdır.
+- localStorage şifrelenmiş veri kasası değildir. Hassas kişisel veri veya hasta bilgisi yüklemeyin. Tarayıcı verilerini silmeden önce yedeği alın; önceki sürümün depolama anahtarı korunmuştur.
+- Gerçek OpenAI hizmeti, kullanıcının kendi yapılandırdığı anahtarla ayrıca doğrulanmalıdır.
 
 ## Yol haritası
 
-- [ ] PDF, DOCX ve PPTX metin çıkarma
-- [ ] API üzerinden isteğe bağlı üretken yapay zekâ ve kaynak doğrulama
-- [ ] Zaman aralıklı tekrar ve çalışma performansı
+- [x] PDF, DOCX ve PPTX metin çıkarma
+- [x] İsteğe bağlı OpenAI Responses API entegrasyonu (gerçek anahtar testi bekliyor)
+- [x] Aralıklı tekrar ve çalışma performansı
 - [ ] Gelişmiş soru üretimi ve vaka temelli çalışma
-- [ ] Sesli podcast ve erişilebilirlik geliştirmeleri
+- [ ] OCR, gelişmiş sesli podcast ve erişilebilirlik
 - [ ] İsteğe bağlı güvenli cihazlar arası eşitleme
 
 ## Geliştirici

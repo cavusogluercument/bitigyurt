@@ -1,11 +1,11 @@
-# Verification
+# Verification — v0.2.0
 
-- Unit tests: 8 passed (`npm test`).
-- Browser: dashboard and all 9 work tabs, notebook library, settings, and source/new notebook forms rendered.
-- Verified a demo query produces source-tagged passages.
-- Created new notebook and pasted source, flipped flashcard, wrote note and reloaded browser; note persisted.
-- Captured 13 actual browser screenshots under `dist/screenshots/`; displayed via `dist/gallery.html`.
-- Browser speech depends upon availability of native platform TTS. Audio sound was not verified.
-- Full mobile viewport and every backup/export edge case were not verified.
-
-- v0.1.1 rebrand: all 13 screenshots recaptured; existing storage key preserved, 8 tests pass.
+- 25 automated tests pass: deterministic learning engine, document import guards, spaced repetition and API adapter (mock responses).
+- Real browser imports: synthetic PDF (73 extracted characters), DOCX (76 characters), PPTX (74 characters). Each text appeared in the source-entry dialog and was saved to a QA notebook.
+- Browser: rated a demo card "İyi"; due count decreased from 12 to 11 and reviewed count increased to 1. Submitted one correct quiz answer; 100% / 1 attempt persisted after reload.
+- Local HTTP server without credentials: status unavailable, authorized-origin research request 503, cross-origin request 403, PDF.js asset 200.
+- Static hosted interface without backend: AI button gives a clear connection-unavailable message; does not pretend to generate AI answers.
+- Recaptured 18 real browser screenshots in `dist/screenshots/`. Document fixtures and visible test data are synthetic.
+- v0.1.1 compatibility: same localStorage key. Earlier browser QA covered demo query, source creation, note persistence and cards; original 8 engine tests remain.
+- Not verified: actual OpenAI call with a live key, actual audio output, every PDF/Office layout, every mobile viewport and backup edge case.
+- No OCR, legacy Office formats, audio transcription, generated podcast or cloud synchronization.

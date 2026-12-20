@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {zipEntries,unzipEntry,extractFile} from '../dist/importers.js';
+import {deflateRawSync} from 'node:zlib';
+function zip(name,content,method=8){const n=Buffer.from(name),d=Buffer.from(content),raw=method===8?deflateRawSync(d):d;const l=Buffer.alloc(30);l.writeUInt32LE(0x04034b50);l.writeUInt16LE(method,8);l.writeUInt32LE(raw.length,18);l.writeUInt32LE(d.length,22);l.writeUInt16LE(n.length,26);const c=Buffer.alloc(46);c.writeUInt32LE(0x02014b50);c.writeUInt16LE(method,10);c.writeUInt32LE(raw.length,20);c.writeUInt32LE(d.length,24);c.writeUInt16LE(n.length,28);const end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(1,8);end.writeUInt16LE(1,10);end.writeUInt32LE(c.length+n.length,12);end.writeUInt32LE(l.length+n.length+raw.length,16);return Buffer.concat([l,n,raw,c,n,end])}
+test('stored ZIP office member reads',async()=>{const z=zipEntries(zip('word/document.xml','<xml>test</xml>',0));assert.equal(new TextDecoder().decode(await unzipEntry(z,z.entries[0])),'<xml>test</xml>')});
+test('deflated ZIP office member reads',async()=>{const z=zipEntries(zip('word/document.xml','test payload',8));assert.equal(new TextDecoder().decode(await unzipEntry(z,z.entries[0])),'test payload')});
+test('oversized ZIP uncompressed content rejected',async()=>{const z=zipEntries(zip('word/document.xml','12345678'));await assert.rejects(unzipEntry(z,z.entries[0],5),/büyük/)});
+test('malformed ZIP rejected',()=>assert.throws(()=>zipEntries(new Uint8Array(23))));
+test('plain text import and extension validation',async()=>{const f=new File(['a study note'],'my-note.txt');assert.deepEqual(await extractFile(f),{title:'my-note',text:'a study note',type:'TXT'});await assert.rejects(extractFile(new File(['x'],'a.exe')),/desteklenmiyor/)});

@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {buildRequest,extractResponse,generate,DEFAULT_MODEL} from '../server/ai.mjs';
+const body={mode:'chat',question:'What is it?',passages:[{title:'Source',text:'First passage'}]};
+test('request stateless and bounded with source labels',()=>{const r=buildRequest(body);assert.equal(r.model,DEFAULT_MODEL);assert.equal(r.store,false);assert.equal(r.max_output_tokens,1200);assert.match(r.input,/"label":"S1"/)});
+test('invalid payload and oversized question rejected',()=>{assert.throws(()=>buildRequest({...body,passages:[]}));assert.throws(()=>buildRequest({...body,question:'x'.repeat(1501)}))});
+test('extractResponse normalizes output and usage',()=>{assert.deepEqual(extractResponse({status:'completed',output:[{type:'message',content:[{type:'output_text',text:'Answer [S1]'}]}],usage:{input_tokens:42,output_tokens:7}}),{text:'Answer [S1]',usage:{input:42,output:7},incomplete:false})});
+test('mocked generation sends server-side bearer and expected endpoint',async()=>{let sent;const data=await generate(body,{key:'test-credential',fetcher:async(url,opts)=>{sent={url,opts};return new Response(JSON.stringify({output:[{type:'message',content:[{type:'output_text',text:'Answer [S1]'}]}]}))}});assert.equal(sent.url,'https://api.openai.com/v1/responses');assert.equal(sent.opts.headers.Authorization,'Bearer test-credential');assert.equal(data.text,'Answer [S1]')});
+test('missing API key blocks upstream request',async()=>{await assert.rejects(generate(body,{fetcher:()=>{throw Error('must not call')}}),/yapılandırılmamış/)});
+test('rate-limit error sanitized',async()=>{await assert.rejects(generate(body,{key:'test-credential',fetcher:async()=>new Response('provider secret error',{status:429})}),/limiti/)});
+test('empty model output rejected',()=>assert.throws(()=>extractResponse({output:[]})));

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — Document Studio and Study Tracking
+- Added local PDF, DOCX and PPTX text import with limits and PDF.js.
+- Added optional, consent-based OpenAI Responses integration through a loopback Node.js server; API key stays server-side.
+- Added sourced AI chat, summary and oral exam mode; live API test awaits user configuration.
+- Added persistent spaced repetition, card ratings and quiz performance.
+- Updated bilingual setup docs, gallery and 18 real browser screenshots.
+- Expanded automated coverage to 25 tests.
+
 ## 0.1.1 — BitigYurt
 - Introduced a Turkish-culture inspired brand and logo.
 - Added bilingual documentation, updated visuals and GitHub project structure.
