@@ -6,7 +6,7 @@
 
 Türk kültüründen ilham alan, kaynak odaklı, yerel öncelikli araştırma ve öğrenme çalışma alanı.
 
-`v0.3.0` · JavaScript · Node.js · PDF.js · Local-first
+`v1.0.0` · JavaScript · Node.js · PDF.js · Local-first
 
 [Kurulum](#kurulum) · [Modüller](#modüller) · [Screenshots](#ekran-görüntüleri) · [Yol haritası](#yol-haritası)
 
@@ -46,6 +46,23 @@ npm start
 ```
 
 Tarayıcıda http://127.0.0.1:8000 adresini açın. PDF.js dosyaları kurulumda yerel olarak hazırlanır.
+
+### Windows — tek tıklamayla başlat
+
+Depo klasöründeki **Start-BitigYurt.cmd** dosyasına çift tıklayın. Başlatıcı doğru dizine geçer, Node.js sürümünü denetler, gerekli bağımlılıkları eksik olduğunda kurar ve yerel sunucu hazır olduğunda tarayıcıyı açar. İndirilecek bağımlılıklar için ilk kurulumda internet gerekir. Ollama ve model dosyalarını otomatik indirmez; kullanıcı kararına bırakır.
+
+PowerShell 5.1 içerisinde `npm.ps1` imza engeline takılmadan çalışmak için `npm.cmd` kullanın. Güvenlik politikasını değiştirmek gerekmez.
+
+```powershell
+cd "$env:USERPROFILE\bitigyurt"
+git pull --ff-only
+npm.cmd ci
+npm.cmd test
+npm.cmd run doctor
+.\Start-BitigYurt.cmd
+```
+
+Önceki sunucu açıksa önce Ctrl+C ile durdurun. Başlatıcı `.env.local` dosyasını değiştirmez. `doctor` anahtarın değerini yazdırmadan Node.js, PDF.js, yerel sunucu ve Ollama model durumunu kontrol eder; hiçbir ücretli API isteği veya model üretimi yapmaz. Başka bir port kullanmak için `.env.local` içindeki PORT ayarını değiştirin (tarayıcı depolaması origin'e bağlı olduğundan defterleri önceden yedekleyin).
 
 ### Ollama ile yerel yapay zekâ (varsayılan)
 
@@ -97,7 +114,7 @@ Anahtarı GitHub'a, tarayıcıya veya sohbete yapıştırmayın. `.env.local` Gi
 npm test
 ```
 
-36 otomatik test; gerçek PDF/DOCX/PPTX tarayıcı içe aktarma ve kalıcı tekrar/test sonuçları ayrıca doğrulandı. OpenAI ve Ollama adaptörleri sahte yanıtlarla, ayrıca Ollama rotası yerel HTTP test sunucusuyla doğrulandı. Gerçek model çıkarımı ve gerçek OpenAI yanıtı doğrulanmadı. [QA ayrıntıları](docs/QA.md).
+42 otomatik test; gerçek PDF/DOCX/PPTX tarayıcı içe aktarma ve kalıcı tekrar/test sonuçları ayrıca doğrulandı. OpenAI ve Ollama adaptörleri sahte yanıtlarla, ayrıca Ollama rotası yerel HTTP test sunucusuyla doğrulandı. Gerçek model çıkarımı ve gerçek OpenAI yanıtı doğrulanmadı. [QA ayrıntıları](docs/QA.md).
 
 ## Güvenlik güncellemesi (v0.2.1)
 
@@ -119,7 +136,8 @@ dist/
   gallery.html        Uygulama ekran görüntüleri galerisi
   screenshots/        Gerçek tarayıcı ekran görüntüleri
 server/               Yerel HTTP sunucusu, OpenAI ve Ollama adaptörleri
-scripts/vendor.mjs    Yerel PDF.js dağıtımı
+Start-BitigYurt.cmd   Windows tek tıklamalı başlatıcı
+scripts/              Yerel PDF.js dağıtımı, başlatıcı ve tanılama
 tests/                Motor, içe aktarma, tekrar ve AI testleri
 docs/QA.md            Doğrulama ve sınırlamalar
 README.md             Türkçe proje dokümantasyonu
@@ -129,7 +147,7 @@ CHANGELOG.md          Sürüm değişiklikleri
 
 ## Ekran görüntüleri
 
-v0.2.0 uygulamasından 18 gerçek ekran görüntüsü ile v0.3.0 sağlayıcı modüllerinden 3 yeni ekran görüntüsü (ana ekran yukarıdadır). Belge ekranlarında sentetik örnek kullanılmıştır.
+Toplam 22 gerçek ekran görüntüsü: v0.2.0 uygulamasından 18, v0.3.0 sağlayıcı modüllerinden 3 ve v1.0.0 ayarlar ekranından 1 (ana ekran yukarıdadır). Belge ekranlarında sentetik örnek kullanılmıştır.
 
 ### Kaynaklı araştırma
 
@@ -211,6 +229,10 @@ v0.2.0 uygulamasından 18 gerçek ekran görüntüsü ile v0.3.0 sağlayıcı mo
 
 ![Ollama seçimi](dist/screenshots/bitigyurt-21-ollama-selection.jpg)
 
+### Kurulum ve tanılama (v1.0.0)
+
+![BitigYurt v1.0.0 ayarlar](dist/screenshots/bitigyurt-22-release-settings.jpg)
+
 ## Gizlilik ve sınırlar
 
 - Varsayılan yerel mod deterministik metin eşleştirmesi yapar. AI modu isteğe bağlıdır; ancak açık onay sonrasında seçili pasajlar ve soru seçilen sağlayıcıya gönderilir. Ollama seçildiğinde istekler sabit yerel 127.0.0.1:11434 adresine yönlendirilir; otomatik OpenAI geçişi yoktur. Kaynak yanıtları doğrulanmalı; AI çıktısı hatalı olabilir.
@@ -221,12 +243,17 @@ v0.2.0 uygulamasından 18 gerçek ekran görüntüsü ile v0.3.0 sağlayıcı mo
 - localStorage şifrelenmiş veri kasası değildir. Hassas kişisel veri veya hasta bilgisi yüklemeyin. Tarayıcı verilerini silmeden önce yedeği alın; önceki sürümün depolama anahtarı korunmuştur.
 - Gerçek OpenAI hizmeti ve Ollama model çıkarımı kullanıcının cihazında ayrıca doğrulanmalıdır. Yerel sağlayıcı için Ollama bulut özelliklerini kapalı tutun.
 
-## Yol haritası
+## Sürüm 1.0.0 kapsamı
+
+Kişisel, yerel öncelikli çalışma alanının portföy sürümü tamamlandı. Windows başlatıcısı, tanılama, gizlilik ve HTTP güvenlik kontrolü kapsam dahilindedir. Gerçek Windows başlatma ve yerel GPU/model üretimi kullanıcı cihazında ayrıca doğrulanmalıdır; barındırılan statik demo yalnızca yerel tarayıcı özelliklerini destekler.
+
+## Yol haritası (isteğe bağlı gelecek sürümler)
 
 - [x] PDF, DOCX ve PPTX metin çıkarma
 - [x] İsteğe bağlı OpenAI Responses API entegrasyonu (gerçek anahtar testi bekliyor)
 - [x] Aralıklı tekrar ve çalışma performansı
 - [x] Ollama ve OpenAI sağlayıcı seçimi (gerçek Ollama donanım testi bekliyor)
+- [x] Windows başlatıcısı ve sağlık/tanılama kontrolleri
 - [ ] Gelişmiş soru üretimi ve vaka temelli çalışma
 - [ ] OCR, gelişmiş sesli podcast ve erişilebilirlik
 - [ ] İsteğe bağlı güvenli cihazlar arası eşitleme

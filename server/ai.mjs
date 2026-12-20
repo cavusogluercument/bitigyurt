@@ -19,12 +19,13 @@ export function extractResponse(data){
 export async function generate(body,{key,model=DEFAULT_MODEL,fetcher=fetch}={}){
  if(!key)throw Object.assign(Error('Sunucuda API anahtarı yapılandırılmamış.'),{status:503});
  const req=buildRequest(body,model);
- const response=await fetcher('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(req),signal:AbortSignal.timeout(45000),redirect:'error'});
+ let response;
+ try{response=await fetcher('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(req),signal:AbortSignal.timeout(45000),redirect:'error'});}catch{throw Object.assign(Error('OpenAI bağlantısı kurulamadı veya yanıt süresi doldu.'),{status:502});}
  if(!response.ok){
   const code=(await response.json().catch(()=>null))?.error?.code;
   const messages={credit_balance_exhausted:'OpenAI API kredisi tükendi. Ollama seçeneğini kullanabilir veya bakiyenizi kontrol edebilirsiniz.',api_key_spend_limit_exceeded:'OpenAI API anahtarı harcama limiti aşıldı.',project_spend_limit_exceeded:'OpenAI proje harcama limiti aşıldı.',organization_spend_limit_exceeded:'OpenAI kuruluş harcama limiti aşıldı.',organization_usage_limit_exceeded:'OpenAI kuruluş kullanım limiti aşıldı.',rate_limit_exceeded:'OpenAI istek hızı limiti aşıldı. Bir dakika bekleyin.',insufficient_quota:'OpenAI kredi veya harcama limiti aşıldı.',slow_down:'OpenAI istek hızı limiti aşıldı. Bir dakika bekleyin.'};
   const message=response.status===429?(Object.hasOwn(messages,code)?messages[code]:'API kullanım veya harcama limiti aşıldı.'):response.status===401||response.status===403?'API anahtarı veya yetkisi geçersiz.':'Yapay zekâ hizmeti yanıt veremedi.';
   throw Object.assign(Error(message),{status:response.status===429?429:502});
  }
- return {...extractResponse(await response.json()),model,provider:'openai'};
+ try{return {...extractResponse(await response.json()),model,provider:'openai'};}catch{throw Object.assign(Error('OpenAI geçerli bir metin yanıtı üretmedi.'),{status:502});}
 }

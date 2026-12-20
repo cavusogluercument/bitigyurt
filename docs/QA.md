@@ -25,3 +25,12 @@
 - Browser static UI: both connection cards, provider switching, persisted preference on reload, unchanged notebook data, explicit connection-unavailable message verified.
 - Three new actual browser screenshots show the settings and provider selector; models are not presented as ready in the static web preview. Historical 18 captures preserved.
 - Real Ollama inference, GPU performance and real OpenAI completion require user testing. No external model call or API charge was made.
+
+## v1.0.0 — release verification
+
+- 42/42 automated tests passed on Node.js 24.24.0, Linux. Six new tests cover version synchronization, node/port validation, installed assets, health identity, loopback HTTP including CSP and provider/origin guards, and sanitized network failures.
+- npm audit reported zero vulnerabilities at verification time; pinned PDF.js 6.5.438 remains installed.
+- Doctor reported dependency readiness and correctly identified unconfigured OpenAI and unavailable Ollama. No inference or billable request was made.
+- New actual browser screenshot captures updated settings and launcher/diagnostic instructions. Historical 21 captures remain.
+- Windows launcher tested only through shared Node-side logic and source inspection; Windows-specific command execution and real local Ollama/GPU inference remain unverified.
+- Release scope is the local-first portfolio app. OCR, cloud sync, synthesized podcasts, live URL retrieval and advanced clinical case generation remain future work.

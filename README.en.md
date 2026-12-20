@@ -1,4 +1,4 @@
-# BitigYurt — v0.3.0
+# BitigYurt — v1.0.0
 
 An original Turkish-language, local-first study and research workspace. The name joins *bitig* (writing/book/document in Old Turkic) and *yurt* (homeland or home).
 
@@ -15,7 +15,26 @@ npm ci
 npm start
 ```
 
-Open http://127.0.0.1:8000. Local study does not require an API key. Installation prepares the local PDF.js files. Run `npm test` for the 36 automated tests.
+Open http://127.0.0.1:8000. Local study does not require an API key. Installation prepares the local PDF.js files. Run `npm test` for the 42 automated tests.
+
+### Windows one-click startup
+
+Double-click `Start-BitigYurt.cmd` in the repository folder. It switches to the correct directory, checks Node.js, installs missing core dependencies, starts the loopback server, and opens the browser after the health check passes. It never overwrites `.env.local` or downloads a model automatically.
+
+For Windows PowerShell 5.1, use `npm.cmd` instead of `npm` to avoid changing execution policy:
+
+```powershell
+cd "$env:USERPROFILE\bitigyurt"
+git pull --ff-only
+npm.cmd ci
+npm.cmd test
+npm.cmd run doctor
+.\Start-BitigYurt.cmd
+```
+
+Stop any running older server first (Ctrl+C). The doctor checks setup, local server identity and Ollama model availability without printing secrets, generating AI output or making paid API requests. Windows launcher and live GPU inference still require device-side verification.
+
+![Release settings](dist/screenshots/bitigyurt-22-release-settings.jpg)
 
 ## Features
 
@@ -41,4 +60,4 @@ Copy `.env.example` to `.env.local` and set `OPENAI_API_KEY` locally; never comm
 
 Text-layer PDF files and Office XML text are supported; no OCR, legacy Office formats or password-protected documents. File and page limits apply. No automatic web fetching, transcription, generated podcasts or cloud sync. Local storage is not an encrypted vault. Do not upload sensitive personal or patient data. Native TTS availability varies. Local source search is deterministic; Ollama is optional generative AI. AI responses require verification.
 
-See the [Turkish README](README.md) for all 21 actual module screenshots and the roadmap, and [QA](docs/QA.md) for verification.
+See the [Turkish README](README.md) for all 22 actual module screenshots and the roadmap, and [QA](docs/QA.md) for verification.
