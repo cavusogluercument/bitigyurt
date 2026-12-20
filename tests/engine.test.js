@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {answer,passages,summarize,cards,quiz,retrieve} from '../dist/engine.js';
+const a={id:'1',title:'Aktif öğrenme',text:'Aktif hatırlama: Bilgiyi kaynağa bakmadan zihinden geri çağırma yöntemidir. Düzenli tekrar hatırlamayı destekler.',enabled:true};
+const b={id:'2',title:'Kimya',text:'Kimyasal bağlar atomları bir arada tutan etkileşimlerdir.',enabled:false};
+test('excluded sources never returned',()=>assert.equal(passages([a,b]).length,2));
+test('search links citations',()=>assert.equal(answer([a,b],'hatırlama').items[0].sourceId,'1'));
+test('unmatched query is honest',()=>assert.equal(answer([a,b],'kuantum').items.length,0));
+test('disabled sources are absent in search',()=>assert.equal(retrieve([a,b],'kimya').length,0));
+test('summary covers active source',()=>assert.equal(summarize([a,b])[0].sourceId,'1'));
+test('definition cards preserve source answer',()=>assert.match(cards([a])[0].a,/Bilgiyi/));
+test('quiz removes a real answer',()=>{let q=quiz([a])[0];assert.match(q.q,/________/);assert.ok(a.text.toLocaleLowerCase('tr').includes(q.a))});
+test('empty sources safe',()=>{assert.deepEqual(summarize([]),[]);assert.deepEqual(cards([]),[]);assert.deepEqual(quiz([]),[])});
