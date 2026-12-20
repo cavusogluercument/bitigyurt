@@ -6,7 +6,7 @@
 
 Türk kültüründen ilham alan, kaynak odaklı, yerel öncelikli araştırma ve öğrenme çalışma alanı.
 
-`v0.2.1` · JavaScript · Node.js · PDF.js · Local-first
+`v0.3.0` · JavaScript · Node.js · PDF.js · Local-first
 
 [Kurulum](#kurulum) · [Modüller](#modüller) · [Screenshots](#ekran-görüntüleri) · [Yol haritası](#yol-haritası)
 
@@ -24,19 +24,19 @@ Eski Türkçede **bitig**, yazılı belge, yazı veya kitap anlamlarında kullan
 | --- | --- |
 | Defterler | Ayrı çalışma alanları oluşturma ve arama |
 | Kaynak yönetimi | PDF, DOCX, PPTX, TXT, Markdown, CSV, JSON içe aktarma; kaynak düzenleme, seçme ve silme |
-| Araştırma | Yerel pasaj arama; isteğe bağlı OpenAI Responses API ile kaynaklı sohbet ve sözlü prova |
+| Araştırma | Yerel pasaj arama; Ollama veya OpenAI ile kaynaklı sohbet ve sözlü prova |
 | Özet | Yerel pasaj özeti veya isteğe bağlı üretken özet; Markdown dışa aktarma |
 | Bilgi kartları | Kaynaklardan hatırlama kartları ve JSON dışa aktarma |
-| Test | Otomatik boşluk doldurma, doğru/yanlış değerlendirme ve kalıcı başarı kaydı
-| Tekrar | Dört düzeyli kart değerlendirmesi, aralıklı tekrar kuyruğu ve performans | |
+| Test | Otomatik boşluk doldurma, doğru/yanlış değerlendirme ve kalıcı başarı kaydı |
+| Tekrar | Dört düzeyli kart değerlendirmesi, aralıklı tekrar kuyruğu ve performans |
 | Zihin haritası | Kaynak ve kavramların hiyerarşik görünümü |
 | Sesli özet | Tarayıcı yerleşik metin okuma |
 | Notlar | Otomatik kaydedilen kişisel notlar |
-| Ayarlar | Açık/koyu tema, JSON yedekleme ve API bağlantı durumu |
+| Ayarlar | Açık/koyu tema, JSON yedekleme, sağlayıcı seçimi ve bağlantı durumu |
 
 ## Kurulum
 
-Node.js **22.13+** gereklidir. Yerel araştırma için OpenAI anahtarı gerekmez.
+Node.js **22.13+** gereklidir. Yerel kaynak araması ve Ollama için OpenAI anahtarı gerekmez.
 
 ```bash
 git clone https://github.com/cavusogluercument/bitigyurt.git
@@ -46,6 +46,31 @@ npm start
 ```
 
 Tarayıcıda http://127.0.0.1:8000 adresini açın. PDF.js dosyaları kurulumda yerel olarak hazırlanır.
+
+### Ollama ile yerel yapay zekâ (varsayılan)
+
+Windows için [Ollama'yı resmi siteden indirin](https://ollama.com/download/windows) ve kurun. Ollama uygulamasını açın.
+
+```powershell
+ollama pull qwen3:4b
+ollama list
+```
+
+Varsayılan Qwen3 4B modeli yaklaşık 2,5 GB model dosyasına sahiptir. GPU belleği, RAM ve hız donanıma ve bağlam boyutuna bağlıdır. Daha hafif seçenek `qwen3:1.7b`; daha büyük seçenek `qwen3:8b`. Farklı desteklenen modeli indirdikten sonra `.env.local` dosyanıza `OLLAMA_MODEL=qwen3:1.7b` veya `OLLAMA_MODEL=qwen3:8b` satırını ekleyebilirsiniz.
+
+Yerel modun bulut özelliklerini kapatmak için [Ollama'nın yerel çalışma ayarları](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features) uyarınca Ollama'yı kapatın, Windows kullanıcı ortam değişkenlerine `OLLAMA_NO_CLOUD=1` ekleyin ve Ollama'yı yeniden açın. Sunucu 127.0.0.1:11434 adresinde kalmalıdır; internete açık port veya tünel kurmayın. Ollama modeli indirildikten sonra yerel yürütme için OpenAI API anahtarı/kredisi gerekmez. Model kalitesi cihaza ve modele bağlıdır.
+
+Windows PowerShell'de BitigYurt'u başlatmak için:
+
+```powershell
+cd "$env:USERPROFILE\bitigyurt"
+npm.cmd ci
+npm.cmd start
+```
+
+Ayarlar → Yapay zekâ sağlayıcısı → Ollama · cihazda → Durumu kontrol et. Araştırma → Yapay zekâ modu; yerel modele gönderimi onaylayın. Kaynak sohbeti, özet ve sözlü sınav provası çalışır. OpenAI otomatik yedek sağlayıcı değildir, bilinçli olarak seçilmelidir. Seçim tarayıcıda saklanır. Hazır durumu modelin yerel listesinde bulunduğunu gösterir; gerçek üretim ayrı bir istekte doğrulanır.
+
+**Mevcut kullanıcılar:** sunucuyu Ctrl+C ile durdurup `git pull --ff-only`, `npm.cmd ci` ve `npm.cmd start` çalıştırın. Var olan `.env.local` dosyasını yeniden kopyalamayın.
 
 ### İsteğe bağlı OpenAI bağlantısı
 
@@ -61,7 +86,7 @@ Tarayıcıda http://127.0.0.1:8000 adresini açın. PDF.js dosyaları kurulumda 
 
    macOS/Linux: `cp .env.example .env.local`, ardından yerel metin düzenleyiciyle açın.
 3. `OPENAI_API_KEY=` satırına kendi anahtarınızı **yalnızca kendi cihazınızda** ekleyin. Varsayılan model `gpt-5.4-mini`; model erişimine göre `OPENAI_MODEL` değiştirilebilir.
-4. `npm start` işlemini yeniden başlatın. Ayarlar → Yapay zekâ bağlantısı → Durumu kontrol et. Bu durum anahtarın yapılandırıldığını gösterir; geçerliliği ilk gerçek API isteğiyle anlaşılır.
+4. `npm start` işlemini yeniden başlatın. Ayarlar → Yapay zekâ sağlayıcısı → OpenAI · bulut → Durumu kontrol et. Bu durum anahtarın yapılandırıldığını gösterir; geçerliliği ilk gerçek API isteğiyle anlaşılır.
 5. Araştırma → Yapay zekâ modu; seçili kaynaklardan ilgili pasajların ve sorunun OpenAI'ye gönderilmesini onaylayın. Özet ekranında AI ile özetle ve araştırma ekranında sözlü sınav provası seçenekleri bulunur.
 
 Anahtarı GitHub'a, tarayıcıya veya sohbete yapıştırmayın. `.env.local` Git tarafından yok sayılır. API ücretleri ChatGPT aboneliğinden ayrıdır; proje harcama sınırı ve API kullanımını kontrol edin. Statik site dağıtımında yerel mod çalışır; AI için yerel Node sunucusu gereklidir.
@@ -72,7 +97,7 @@ Anahtarı GitHub'a, tarayıcıya veya sohbete yapıştırmayın. `.env.local` Gi
 npm test
 ```
 
-28 otomatik test; gerçek PDF/DOCX/PPTX tarayıcı içe aktarma ve kalıcı tekrar/test sonuçları ayrıca doğrulandı. OpenAI çağrısı sahte yanıtla test edildi; gerçek anahtarla API erişimi doğrulanmadı. [QA ayrıntıları](docs/QA.md).
+36 otomatik test; gerçek PDF/DOCX/PPTX tarayıcı içe aktarma ve kalıcı tekrar/test sonuçları ayrıca doğrulandı. OpenAI ve Ollama adaptörleri sahte yanıtlarla, ayrıca Ollama rotası yerel HTTP test sunucusuyla doğrulandı. Gerçek model çıkarımı ve gerçek OpenAI yanıtı doğrulanmadı. [QA ayrıntıları](docs/QA.md).
 
 ## Güvenlik güncellemesi (v0.2.1)
 
@@ -93,7 +118,7 @@ dist/
   style.css           Duyarlı tema ve tasarım
   gallery.html        Uygulama ekran görüntüleri galerisi
   screenshots/        Gerçek tarayıcı ekran görüntüleri
-server/               Yerel HTTP sunucusu ve OpenAI adaptörü
+server/               Yerel HTTP sunucusu, OpenAI ve Ollama adaptörleri
 scripts/vendor.mjs    Yerel PDF.js dağıtımı
 tests/                Motor, içe aktarma, tekrar ve AI testleri
 docs/QA.md            Doğrulama ve sınırlamalar
@@ -104,7 +129,7 @@ CHANGELOG.md          Sürüm değişiklikleri
 
 ## Ekran görüntüleri
 
-v0.2.0 çalışan uygulamasından alınmış 18 ekran görüntüsü (ana ekran yukarıdadır). Belge ekranlarında sentetik örnek kullanılmıştır.
+v0.2.0 uygulamasından 18 gerçek ekran görüntüsü ile v0.3.0 sağlayıcı modüllerinden 3 yeni ekran görüntüsü (ana ekran yukarıdadır). Belge ekranlarında sentetik örnek kullanılmıştır.
 
 ### Kaynaklı araştırma
 
@@ -174,21 +199,34 @@ v0.2.0 çalışan uygulamasından alınmış 18 ekran görüntüsü (ana ekran y
 
 ![Kart derecelendirme](dist/screenshots/bitigyurt-18-review-grade.jpg)
 
+### Çift sağlayıcılı ayarlar (v0.3.0)
+
+![Ollama ve OpenAI ayarları](dist/screenshots/bitigyurt-19-provider-settings.jpg)
+
+### Araştırma — OpenAI seçimi
+
+![OpenAI seçimi](dist/screenshots/bitigyurt-20-openai-selection.jpg)
+
+### Araştırma — Ollama seçimi
+
+![Ollama seçimi](dist/screenshots/bitigyurt-21-ollama-selection.jpg)
+
 ## Gizlilik ve sınırlar
 
-- Varsayılan yerel mod deterministik metin eşleştirmesi yapar. AI modu isteğe bağlıdır; yalnızca açık onay sonrasında seçili pasajlar ve soru OpenAI'ye gönderilir. Kaynak yanıtları doğrulanmalı; AI çıktısı hatalı olabilir.
+- Varsayılan yerel mod deterministik metin eşleştirmesi yapar. AI modu isteğe bağlıdır; ancak açık onay sonrasında seçili pasajlar ve soru seçilen sağlayıcıya gönderilir. Ollama seçildiğinde istekler sabit yerel 127.0.0.1:11434 adresine yönlendirilir; otomatik OpenAI geçişi yoktur. Kaynak yanıtları doğrulanmalı; AI çıktısı hatalı olabilir.
 - API anahtarı yalnızca yerel Node sunucusunda tutulur, Git'e eklenmez. Sunucu geri döngü adresine bağlanır, aynı origin isteklerini kabul eder ve istek/çıktı sınırları uygular.
 - OpenAI isteğinde `store:false` kullanılır; bu seçenek tek başına sıfır veri saklama garantisi değildir.
 - PDF metin katmanı, DOCX paragrafları ve PPTX slayt metni desteklenir. OCR, taranmış PDF, eski DOC/PPT ve parola korumalı belgeler desteklenmez. 12 MiB dosya, 150 PDF sayfası ve 500.000 karakter kaynak sınırı vardır; karmaşık biçimler, tablolar ve görseller tam korunmaz.
 - URL otomatik içerik çekme, ses transkripsiyonu, üretken podcast ve bulut eşitleme henüz yoktur. Sesli özet tarayıcı/cihaz TTS desteğine bağlıdır.
 - localStorage şifrelenmiş veri kasası değildir. Hassas kişisel veri veya hasta bilgisi yüklemeyin. Tarayıcı verilerini silmeden önce yedeği alın; önceki sürümün depolama anahtarı korunmuştur.
-- Gerçek OpenAI hizmeti, kullanıcının kendi yapılandırdığı anahtarla ayrıca doğrulanmalıdır.
+- Gerçek OpenAI hizmeti ve Ollama model çıkarımı kullanıcının cihazında ayrıca doğrulanmalıdır. Yerel sağlayıcı için Ollama bulut özelliklerini kapalı tutun.
 
 ## Yol haritası
 
 - [x] PDF, DOCX ve PPTX metin çıkarma
 - [x] İsteğe bağlı OpenAI Responses API entegrasyonu (gerçek anahtar testi bekliyor)
 - [x] Aralıklı tekrar ve çalışma performansı
+- [x] Ollama ve OpenAI sağlayıcı seçimi (gerçek Ollama donanım testi bekliyor)
 - [ ] Gelişmiş soru üretimi ve vaka temelli çalışma
 - [ ] OCR, gelişmiş sesli podcast ve erişilebilirlik
 - [ ] İsteğe bağlı güvenli cihazlar arası eşitleme

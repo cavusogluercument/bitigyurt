@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — Local and Cloud AI
+- Added Qwen3-based Ollama adapter for loopback-only local inference; no OpenAI key required.
+- Added explicit provider selection, consent, connection status, provenance and persistent preference. No automatic fallback to a paid service.
+- Improved sanitized OpenAI quota, rate-limit and billing errors.
+- Added 8 regression tests (36 total), local HTTP mock verification and 3 real new screenshots. Live inference remains to be verified on the user device.
+
 ## 0.2.1 — Security hotfix
 - Upgraded PDF.js to 6.5.438 to address GHSA-hq66-cqwq-w95j / CVE-2026-16633.
 - Added a lockfile, restricted script policy on the static application and local server, and cleaned stale generated PDF.js assets.

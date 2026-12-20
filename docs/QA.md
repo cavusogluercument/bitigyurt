@@ -17,3 +17,11 @@
 - Actual browser test (synthetic one-page PDF): extracted 50 characters and saved the PDF as a new source; existing QA notebook sources were retained. This is a normal-file regression test, not a malicious-PDF exploitation test.
 - Previous screenshots remain v0.2.0 captures; UI layout is unchanged.
 - Live OpenAI authentication is still not verified.
+
+## v0.3.0 — dual AI provider
+- 36 automated tests pass, including 8 new provider tests.
+- Dependency audit reported 0 vulnerabilities. PDF.js security pin and CSP are unchanged.
+- Real local HTTP server with a synthetic Ollama HTTP stub: status, source-grounded normalized response, no OpenAI key required, invalid provider rejection, cross-origin rejection and no automatic fallback all verified.
+- Browser static UI: both connection cards, provider switching, persisted preference on reload, unchanged notebook data, explicit connection-unavailable message verified.
+- Three new actual browser screenshots show the settings and provider selector; models are not presented as ready in the static web preview. Historical 18 captures preserved.
+- Real Ollama inference, GPU performance and real OpenAI completion require user testing. No external model call or API charge was made.
